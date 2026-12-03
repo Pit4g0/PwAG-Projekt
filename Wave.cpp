@@ -72,7 +72,7 @@ void Wave::Update(float totalTime) {
 			float posX = vertices[index];
 			float posZ = vertices[index + 2];
 
-			vertices[index + 1] = GetHeight(posX, posZ, totalTime);
+			vertices[index + 1] = heightOffset + GetHeight(posX, posZ, totalTime);
 		}
 	}
 }

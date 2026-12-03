@@ -81,6 +81,9 @@ private:
 
     static void mouseMotionCallback(int x, int y);
 
+    //Keyboard callback
+    static void keyboardCallback(unsigned char key, int x, int y);
+
 public:
     MainManager();
 

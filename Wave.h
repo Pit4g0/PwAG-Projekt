@@ -18,6 +18,7 @@ private:
 
     std::vector<float> vertices;
 
+    float heightOffset = 50.0f;
 
 public:
     Wave();

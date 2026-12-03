@@ -11,21 +11,41 @@ MainManager::MainManager()
 }
 
 
+// Wyjœcie z gry za pomoc¹ ESC
+void MainManager::keyboardCallback(unsigned char key, int x, int y)
+{
+    if (key == 27)
+    {
+        std::exit(0);
+    }
+}
+
+
 // Starts the application
 void MainManager::Run(int argc, char** argv)
 {
     glutInit(&argc, argv);
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
-    glutInitWindowSize(500, 500);
+    glutInitWindowSize(1000, 1000);
     glutInitWindowPosition(100, 100);
+
     glutCreateWindow("OpenGL - Laboratory 4");
+
+    // Uruchomienie w trybie fullscreen
+    glutFullScreen();
 
     setup();
     extensionSetup();
 
+    // Obs³uga klawiatury
+    glutKeyboardFunc(keyboardCallback);
+
+    // Obs³uga rysowania i zmiany rozmiaru okna
     glutDisplayFunc(displayCallback);
     glutReshapeFunc(resizeCallback);
 
+    // Sterowanie myszk¹
+    glutSetCursor(GLUT_CURSOR_NONE);
     glutMouseFunc(mouseInputCallback);
     glutMotionFunc(mouseMotionCallback);
     glutPassiveMotionFunc(mouseMotionCallback);
@@ -97,7 +117,7 @@ void MainManager::mouseMotionCallback(int x, int y)
 // Setup
 void MainManager::setup()
 {
-    glClearColor(1.0f, 1.0f, 1.0f, 0.0f);
+    glClearColor(0.0f, 0.5f, 0.5f, 1.0f); //Kolor t³a
 
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_LIGHTING);
@@ -179,17 +199,26 @@ void MainManager::mouseInput(
 // Mouse movement handler
 void MainManager::mouseMotion(int x, int y)
 {
+    int centerX = glutGet(GLUT_WINDOW_WIDTH) / 2;
+    int centerY = glutGet(GLUT_WINDOW_HEIGHT) / 2;
+
     if (firstMouseMove)
     {
-        lastMouseX = x;
-        lastMouseY = y;
-
         firstMouseMove = false;
+
+        glutWarpPointer(centerX, centerY);
         return;
     }
 
-    cameraYaw += (x - lastMouseX) * 0.3f;
-    cameraPitch -= (y - lastMouseY) * 0.3f;
+    int deltaX = x - centerX;
+    int deltaY = y - centerY;
+
+    // Pomijamy zdarzenie wywo³ane samym przeniesieniem kursora
+    if (deltaX == 0 && deltaY == 0)
+        return;
+
+    cameraYaw += deltaX * 0.3f;
+    cameraPitch -= deltaY * 0.3f;
 
     if (cameraPitch > 89.0f)
         cameraPitch = 89.0f;
@@ -197,8 +226,8 @@ void MainManager::mouseMotion(int x, int y)
     if (cameraPitch < -89.0f)
         cameraPitch = -89.0f;
 
-    lastMouseX = x;
-    lastMouseY = y;
+    // Przeniesienie kursora na œrodek okna
+    glutWarpPointer(centerX, centerY);
 
     glutPostRedisplay();
 }
